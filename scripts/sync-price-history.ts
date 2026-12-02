@@ -2,8 +2,7 @@ import { and, gte, lte } from "drizzle-orm";
 import { getDb } from "../lib/db";
 import { items, priceHistory, priceHistoryImports } from "../lib/db/schema";
 import { DAY_MS, FIRST_HISTORY_DATE, historyWindow, utcDate } from "../lib/history";
-import { fetchHistoryDay, fetchHistoryIds, legacyItemResolver, parsePriceHistory } from "./history-source";
-
+import { fetchPriceHistoryDay, fetchHistoryIds, legacyItemResolver, parsePriceHistory } from "./history-source";
 async function main() {
   const recent = historyWindow("30d");
   const args = process.argv.slice(2);
@@ -38,7 +37,7 @@ async function main() {
 
   for (const date of dates) {
     try {
-      const response = await fetchHistoryDay(date);
+      const response = await fetchPriceHistoryDay(date);
       if (response.status === 404 && date === recent.end) {
         console.log(`${date}: export pending; will retry next run`);
         continue;

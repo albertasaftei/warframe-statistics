@@ -1,12 +1,47 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { historyHref, historyWindow } from "../lib/history";
-import { legacyItemResolver, parsePriceHistory } from "./history-source";
+import { fetchPriceHistoryDay, legacyItemResolver, parsePriceHistory } from "./history-source";
 
 const date = "2021-09-12";
 const catalog = new Set(["primed", "unranked"]);
 const resolveLegacyId = legacyItemResolver(new Map([["Primed Continuity", "primed"], ["Another Item", "unranked"]]));
 const trade = { datetime: `${date}T00:00:00Z`, volume: 49, wa_price: 37.673 };
+
+test("price history download retries timeouts and succeeds on a later attempt", async () => {
+  const originalFetch = globalThis.fetch;
+  let attempts = 0;
+  globalThis.fetch = async () => {
+    attempts++;
+    if (attempts < 3) throw new DOMException("Timed out", "TimeoutError");
+    return new Response("{}", { status: 200 });
+  };
+
+  try {
+    const response = await fetchPriceHistoryDay(date);
+    assert.equal(response.status, 200);
+    assert.equal(attempts, 3);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("price history download does not retry missing archive dates", async () => {
+  const originalFetch = globalThis.fetch;
+  let attempts = 0;
+  globalThis.fetch = async () => {
+    attempts++;
+    return new Response(null, { status: 404 });
+  };
+
+  try {
+    const response = await fetchPriceHistoryDay(date);
+    assert.equal(response.status, 404);
+    assert.equal(attempts, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
 
 test("legacy exports use mapped names and do not mix open orders or ranks", () => {
   const { rows, unmapped, outsideCatalog } = parsePriceHistory({

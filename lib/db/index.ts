@@ -6,7 +6,7 @@ let _db: NeonHttpDatabase<typeof schema> | null = null;
 
 export function getDb(): NeonHttpDatabase<typeof schema> {
   if (!_db) {
-    const sql = neon("postgresql://neondb_owner:npg_OiQS41cnwCZx@ep-fancy-cherry-asajv3yr-pooler.c-4.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require");
+    const sql = neon(process.env.POSTGRES_URL!);
     _db = drizzle(sql, { schema });
   }
   return _db;

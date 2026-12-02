@@ -1,10 +1,42 @@
 const HISTORY_BASE = "https://relics.run/history";
 const DOWNLOAD_TIMEOUT_MS = 30_000;
+const HISTORY_DOWNLOAD_ATTEMPTS = 3;
 
 export function fetchHistoryDay(date: string) {
   return fetch(`${HISTORY_BASE}/price_history_${date}.json`, {
     signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
   });
+}
+
+export async function fetchPriceHistoryDay(date: string) {
+  const url = `${HISTORY_BASE}/price_history_${date}.json`;
+  for (let attempt = 1; attempt <= HISTORY_DOWNLOAD_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+      });
+      const retryable = response.status === 408 || response.status === 429 || response.status >= 500;
+      if (!retryable || attempt === HISTORY_DOWNLOAD_ATTEMPTS) return response;
+      console.warn(`${date}: HTTP ${response.status} on download attempt ${attempt}; retrying`);
+    } catch (error) {
+      const retryable = error instanceof TypeError ||
+        (error instanceof DOMException && error.name === "TimeoutError");
+      if (!retryable || attempt === HISTORY_DOWNLOAD_ATTEMPTS) {
+        throw new Error(`GET ${url} failed after ${attempt} attempt${attempt === 1 ? "" : "s"}`, {
+          cause: error,
+        });
+      }
+      console.warn(
+        `${date}: download attempt ${attempt} failed; retrying: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, attempt * 1_000));
+  }
+
+  throw new Error(`${date}: exhausted history download retries`);
 }
 
 export async function fetchHistoryIds(): Promise<ReadonlyMap<string, string>> {
