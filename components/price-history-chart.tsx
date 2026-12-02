@@ -99,20 +99,7 @@ export function PriceHistoryChart({ points }: { points: HistoryPoint[] }) {
           ))}
         </div>
       </div>
-      {points.length > 1 ? (
-        <label className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          <span>Inspect trade dates</span>
-          <input
-            type="range"
-            min={0}
-            max={points.length - 1}
-            value={index}
-            onChange={(event) => setIndex(event.currentTarget.valueAsNumber)}
-            aria-valuetext={`${selected.date} UTC: ${priceFormat.format(selected.price)} platinum, volume ${selected.volume}`}
-            className="w-full max-w-48 accent-[var(--wf-amber)]"
-          />
-        </label>
-      ) : <p className="mt-4 text-sm text-muted-foreground">One recorded trade date.</p>}
+      {points.length === 1 && <p className="mt-4 text-sm text-muted-foreground">One recorded trade date.</p>}
       <span className="sr-only">
         {points.length} recorded dates from {points[0].date} to {points.at(-1)?.date}, with prices from {priceFormat.format(low)} to {priceFormat.format(high)} platinum.
       </span>
