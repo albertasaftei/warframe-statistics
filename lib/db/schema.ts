@@ -8,6 +8,8 @@ import {
   serial,
   jsonb,
   uniqueIndex,
+  primaryKey,
+  real,
 } from "drizzle-orm/pg-core";
 
 export const items = pgTable("items", {
@@ -51,3 +53,17 @@ export type Item = typeof items.$inferSelect;
 export type NewItem = typeof items.$inferInsert;
 export type DailyStat = typeof dailyStats.$inferSelect;
 export type NewDailyStat = typeof dailyStats.$inferInsert;
+
+export const priceHistory = pgTable("price_history", {
+  itemId: text("item_id").notNull().references(() => items.id, { onDelete: "cascade" }),
+  modRank: integer("mod_rank").notNull(),
+  date: date("date").notNull(),
+  price: real("price").notNull(),
+  volume: integer("volume").notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.itemId, table.modRank, table.date] }),
+]);
+
+export const priceHistoryImports = pgTable("price_history_imports", {
+  date: date("date").primaryKey(),
+});

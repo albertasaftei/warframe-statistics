@@ -9,6 +9,7 @@
     "lint": "eslint",
     "sync-items": "tsx scripts/sync-items.ts",
     "sync-stats": "tsx scripts/sync-stats.ts",
+    "sync-price-history": "tsx scripts/sync-price-history.ts",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"
   },
