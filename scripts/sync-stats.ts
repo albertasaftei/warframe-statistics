@@ -2,10 +2,9 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { lt, sql } from "drizzle-orm";
 import * as schema from "../lib/db/schema";
+import { fetchHistoryDay } from "./history-source";
 
-const HISTORY_BASE = "https://relics.run/history";
 const DAYS_TO_KEEP = 7;
-const DOWNLOAD_TIMEOUT_MS = 30_000;
 const WRITE_BATCH_SIZE = 500;
 
 interface StatEntry {
@@ -158,14 +157,13 @@ async function main() {
   let pending = false;
   for (const [index, date] of dates.entries()) {
     try {
-      const url = `${HISTORY_BASE}/price_history_${date}.json`;
-      const response = await fetch(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
+      const response = await fetchHistoryDay(date);
       if (index === 0 && response.status === 404) {
         console.log(`${date}: pending publication (HTTP 404). The next scheduled run will retry.`);
         pending = true;
         continue;
       }
-      if (!response.ok) throw new Error(`GET ${url} returned HTTP ${response.status}`);
+      if (!response.ok) throw new Error(`GET ${response.url} returned HTTP ${response.status}`);
 
       const byItem = parseHistory(await response.json(), date);
       const rows: schema.NewDailyStat[] = [];

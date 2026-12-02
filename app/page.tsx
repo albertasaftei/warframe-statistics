@@ -4,6 +4,7 @@ import type { SortColumn, SortDir } from "@/lib/queries";
 import { DashboardFilters } from "@/components/dashboard-filters";
 import { DashboardTable } from "@/components/dashboard-table";
 import { PaginationControls } from "@/components/pagination-controls";
+import { MarketNav } from "@/components/market-nav";
 
 export const revalidate = 3600;
 
@@ -78,6 +79,7 @@ export default async function Home({ searchParams }: PageProps) {
 
   return (
     <div className="min-h-screen bg-background">
+      <MarketNav current="/" />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
         <header className="mb-10">
           <div className="flex items-start justify-between">

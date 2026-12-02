@@ -10,9 +10,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ArrowDown, ArrowUp, ArrowUpDown, BookOpen, ShoppingCart } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, BookOpen, ChartLine, ShoppingCart } from "lucide-react";
 import type { DashboardItem, SortColumn, SortDir } from "@/lib/queries";
 import { slugToWikiImageUrl, slugToWikiName } from "@/lib/utils";
+import { historyHref } from "@/lib/history";
 
 interface DashboardTableProps {
   items: DashboardItem[];
@@ -244,6 +245,13 @@ export function DashboardTable({
                     >
                       <ShoppingCart className="h-3.5 w-3.5" />
                     </a>
+                    <Link href={historyHref(item.slug, item.modRank)}
+                      prefetch={false}
+                      className="text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label={`Price history for ${item.name}${item.modRank < 0 ? "" : `, rank ${item.modRank}`}`}
+                      title="View price history">
+                      <ChartLine className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </TableCell>
                 <TableCell className="text-right py-3">
